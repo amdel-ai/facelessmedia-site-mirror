@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#FFED29"/>
+  <g transform="translate(5.5 16) scale(.159)" fill="#0E0E0E">
+    <svg viewBox="26 68 334 194" width="334" height="194">
+      <mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="300">
+        <rect x="0" y="0" width="400" height="300" fill="#fff"/>
+        <path d="M152 262 V260 A102 110 0 0 1 356 260 V262 Z" fill="#000"/>
+      </mask>
+      <circle cx="128" cy="109" r="39"/>
+      <circle cx="258" cy="109" r="39"/>
+      <path mask="url(#c)" d="M26 260 A102 110 0 0 1 230 260 L192 260 A64 72 0 0 0 64 260 Z"/>
+      <path d="M152 260 A102 110 0 0 1 356 260 L318 260 A64 72 0 0 0 190 260 Z"/>
+    </svg>
+  </g>
+</svg>
