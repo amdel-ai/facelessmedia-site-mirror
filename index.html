@@ -467,7 +467,7 @@
     <p class="claim__lede">Tell us about your business. Your first month is half off, plus a bonus ad free.</p>
     <button class="claim__close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
-  <form class="form claim__form" name="faceless-contact" method="POST" action="thanks.html" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field">
+  <form class="form claim__form" name="faceless-contact" method="POST" action="/api/lead" enctype="multipart/form-data">
     <input type="hidden" name="form-name" value="faceless-contact">
     <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <label>First name*<input name="first_name" autocomplete="given-name" required></label>
@@ -502,7 +502,7 @@
     <p class="claim__lede">For new clients. Offer ends January 31, 2027.</p>
     <button class="claim__close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
   </div>
-  <form class="form claim__form" name="faceless-offer" method="POST" action="thanks.html" data-netlify="true" netlify-honeypot="bot-field">
+  <form class="form claim__form" name="faceless-offer" method="POST" action="/api/lead">
     <input type="hidden" name="form-name" value="faceless-offer">
     <p class="hp"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
     <label class="span-2">Name*<input name="name" autocomplete="name" required></label>

@@ -1,3 +1,36 @@
+/* Shared lead submission: wait for the real server acknowledgement. */
+async function fmSubmitLead(form) {
+  var data = new FormData(form);
+  var bytes = 0;
+  for (var value of data.values()) if (value instanceof File) bytes += value.size;
+  // Reserve room for multipart overhead and text fields within the function limit.
+  if (bytes > 4000000) throw new Error('Photos are too large in total. Please remove or resize some photos (4 MB total).');
+  var response;
+  try {
+    response = await fetch(form.action, {
+      method: 'POST', body: data, headers: { Accept: 'application/json' }
+    });
+  } catch (_) {
+    throw new Error('Could not send your request. Please check your connection and try again.');
+  }
+  var result;
+  try { result = await response.json(); } catch (_) {}
+  if (!response.ok || !result || result.ok !== true) {
+    throw new Error(result && result.message || 'We could not confirm receipt. Please try again later.');
+  }
+}
+function fmLeadError(form, message) {
+  var note = form.querySelector('.lead-error');
+  if (!note) {
+    note = document.createElement('p');
+    note.className = 'form__note span-2 lead-error';
+    note.setAttribute('role', 'alert');
+    note.style.color = '#a80000';
+    form.insertBefore(note, form.querySelector('[type=submit]'));
+  }
+  note.textContent = message || '';
+}
+
 // Faceless Media, small interactions: mobile menu, format tabs, scroll reveals.
 (function () {
   // Mobile menu
@@ -205,14 +238,22 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove('is-over'); }); });
   drop.addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer) add(e.dataTransfer.files); });
 
-  form.addEventListener('submit', function (e) {
+  form.addEventListener('submit', async function (e) {
     e.preventDefault();
     var btn = form.querySelector('[type=submit]');
+    if (btn.disabled) return;
     btn.disabled = true; btn.firstChild.textContent = 'Sending... ';
-    Promise.all(items.map(function (it) { return it.job; })).then(function () {
+    fmLeadError(form, '');
+    try {
+      await Promise.all(items.map(function (it) { return it.job; }));
       sync();
-      HTMLFormElement.prototype.submit.call(form);
-    });
+      await fmSubmitLead(form);
+      window.location.assign('/thanks');
+    } catch (err) {
+      fmLeadError(form, err.message);
+      btn.disabled = false;
+      btn.firstChild.textContent = 'Book my 15-min call ';
+    }
   });
 })();
 
@@ -319,9 +360,21 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   dlg.querySelector('.claim__close').addEventListener('click', close);
   dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
   dlg.addEventListener('close', function () { if (get() !== 'done') set(String(Date.now())); });
-  form.addEventListener('submit', function () {
-    set('done');
-    var b = form.querySelector('[type=submit]'); b.disabled = true; b.firstChild.textContent = 'Sending... ';
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var b = form.querySelector('[type=submit]');
+    if (b.disabled) return;
+    b.disabled = true; b.firstChild.textContent = 'Sending... ';
+    fmLeadError(form, '');
+    try {
+      await fmSubmitLead(form);
+      set('done');
+      window.location.assign('/thanks');
+    } catch (err) {
+      fmLeadError(form, err.message);
+      b.disabled = false;
+      b.firstChild.textContent = 'Claim my offer ';
+    }
   });
   window.addEventListener('pageshow', function () { var b = form.querySelector('[type=submit]'); b.disabled = false; b.firstChild.textContent = 'Claim my offer '; });
 })();
